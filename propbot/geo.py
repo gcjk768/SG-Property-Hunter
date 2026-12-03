@@ -94,6 +94,7 @@ class Geo:
         self._pipeline = pipeline_path or settings.rules_dir / "mrt_pipeline.yaml"
         self._upcoming: list[dict] | None = None
         self._radius = 800
+        self._warned_expired = False
 
     # ------------------------------------------------------------ station exits
     def ensure_stations(self, today: date) -> bool:
@@ -130,8 +131,10 @@ class Geo:
             exp = token_expiry(tok) if tok else None
             if tok and (exp is None or time.time() < exp):
                 return tok
-            if tok:
-                log.warning("OneMap access token expired; paste a new one in .env (or set ONEMAP_EMAIL and ONEMAP_PASSWORD)")
+            if tok and not self._warned_expired:     # once per process, not once per address
+                self._warned_expired = True
+                log.warning("OneMap access token expired; set ONEMAP_EMAIL and ONEMAP_PASSWORD in .env so it renews"
+                            " itself (a pasted token lasts 3 days). No MRT distance or map for new addresses until then.")
             return None
         exp = float(self.db.meta_get("onemap_token_exp") or 0)
         tok = self.db.meta_get("onemap_token")

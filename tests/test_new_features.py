@@ -297,7 +297,7 @@ def test_token_expiry_and_status_line(settings):
     assert geo.onemap_state(s) == "set, renews itself"
 
 
-def test_geo_uses_a_pasted_token_until_it_expires(settings, db, limiter, tmp_path):
+def test_geo_uses_a_pasted_token_until_it_expires(settings, db, limiter, tmp_path, caplog):
     import time
     seen = []
 
@@ -313,7 +313,10 @@ def test_geo_uses_a_pasted_token_until_it_expires(settings, db, limiter, tmp_pat
     assert g.geocode("1 Test Rd") == (1.3, 103.8)
     assert seen == [("/api/common/elastic/search", live)]           # the pasted token is sent, nothing is fetched to renew
     s.secrets.onemap_access_token = fake_jwt(time.time() - 60)
+    caplog.set_level("WARNING", logger="propbot.geo")
     assert g.geocode("2 Other Rd") is None and len(seen) == 1       # expired: no call, no crash
+    assert g.geocode("3 Third Rd") is None
+    assert sum("token expired" in r.message for r in caplog.records) == 1    # warned once, not per address
 
 
 def test_search_text_matches_what_onemap_understands():
