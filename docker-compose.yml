@@ -63,6 +63,7 @@ services:
     image: tailscale/tailscale:stable
     pull_policy: always            # newest stable Tailscale on every redeploy
     container_name: blockledger
+    mem_limit: 256m              # a runaway process cannot starve the NAS (2026-12-06)
     hostname: blockledger
     environment:
       TS_AUTHKEY: ${TS_AUTHKEY_BLOCKLEDGER:-}
