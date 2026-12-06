@@ -95,7 +95,7 @@ def test_hourly_posts_only_new_then_stays_quiet(settings, db, limiter):
 def test_topic_filter_and_command_names(settings, db, limiter):
     bot = make_bot(settings, db, limiter, HISTORY)
     msg = {"chat": {"id": -100}, "message_thread_id": TOPIC, "text": "/prophelp"}
-    bot.handle({"message": dict(msg, message_thread_id=<THREAD_ID>)})           # another bot's topic
+    bot.handle({"message": dict(msg, message_thread_id=99)})           # another bot's topic
     bot.handle({"message": dict(msg, text="/prophelp@other_bot")})     # addressed to another bot
     bot.handle({"message": dict(msg, text="/help")})                   # not our command name
     bot.handle({"message": {"chat": {"id": 5, "type": "private"}, "from": {"id": 6}, "text": "/prophelp"}})
@@ -109,7 +109,7 @@ def test_buttons_whitelisted_and_always_answered(settings, db, limiter):
     bot = make_bot(settings, db, limiter, HISTORY)
     where = {"chat": {"id": -100}, "message_thread_id": TOPIC}
     bot.handle({"callback_query": {"id": "a", "data": "propask spend money", "message": where}})
-    bot.handle({"callback_query": {"id": "b", "data": "propstatus", "message": dict(where, message_thread_id=<THREAD_ID>)}})
+    bot.handle({"callback_query": {"id": "b", "data": "propstatus", "message": dict(where, message_thread_id=9)}})
     assert bot.tg.sent == [] and bot.tg.answered == ["a", "b"]
     bot.handle({"callback_query": {"id": "c", "data": "propstatus", "message": where}})
     assert bot.tg.sent[0][2].startswith("📊 <b>STATUS</b>")
