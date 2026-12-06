@@ -6,6 +6,7 @@ services:
     pull_policy: build
     container_name: sg-property-hunter
     # The NAS user (the owner, uid 1000) so data/ and the vault stay editable from the host.
+    mem_limit: 2g              # a runaway process cannot starve the NAS (2026-12-06)
     user: "1000:10"
     environment:
       PATH: "/fb:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -35,6 +36,7 @@ services:
   property-site:
     image: nginx:1.27-alpine
     container_name: property-site
+    mem_limit: 64m              # a runaway process cannot starve the NAS (2026-12-06)
     ports:
       - "8782:80"
     volumes:
