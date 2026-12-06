@@ -150,7 +150,7 @@ h1 .out{color:var(--accent)}
 .sec-h h2 sup{font:500 12px var(--mono);letter-spacing:.1em;color:var(--accent);vertical-align:top;margin-left:6px}
 .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(190px,auto));gap:12px}
 .pk{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--paper2);text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;
-  grid-column:span 2;min-height:200px;opacity:0;transform:translateY(18px);animation:rise .8s var(--ease) forwards;animation-delay:calc(.15s + var(--i)*110ms)}
+  grid-column:span 2;min-height:200px}
 .pk:first-child{grid-row:span 2;min-height:420px}
 .pk .plate{position:absolute;inset:0;width:auto;height:auto;border:0}
 .pk .plate img,.pk .plate svg{transition:transform 1s var(--ease)}
@@ -178,8 +178,7 @@ h1 .out{color:var(--accent)}
 .legend svg,.fam svg{width:18px;height:18px;flex:none}
 #grid{display:flex;flex-direction:column}
 .row{--fam:var(--comm);position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 210px 214px;gap:6px 22px;padding:18px 8px 16px 18px;border-top:1px solid var(--line);
-  opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease),background-color .25s}
-.row.in{opacity:1;transform:none}
+  transition:background-color .25s}
 .row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fam);transform:scaleY(.35);transform-origin:top;transition:transform .5s var(--ease)}
 .row:hover::before,.row.exp::before{transform:scaleY(1)}
 .row:hover{background:color-mix(in srgb,var(--paper) 70%,transparent)}
@@ -747,7 +746,7 @@ const pxHtml = it => it.price == null ? `<div class="px np">Price not published<
 function card(it, i, keep){
   const f = famOf(it.kind);
   const lease = /freehold|999/i.test(it.tenure || "") ? "Freehold" : it.lease_left ? `${Math.round(it.lease_left)} yrs` : "–";
-  return `<article class="row f-${f}${keep ? " in" : ""}" data-key="${esc(it.key)}" style="--n:${i}">
+  return `<article class="row f-${f}${keep ? " in" : ""}" data-p data-key="${esc(it.key)}" style="--n:${i}">
     <a class="plate${plateKind(it)}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${plateHtml(it)}${chips(it)}</a>
     <div class="info">
       <span class="fam">${gl(f)}${esc(it.label)}${it.type ? " · " + esc(it.type) : ""}</span>
@@ -764,7 +763,7 @@ function card(it, i, keep){
 
 function pick(it, i){
   const f = famOf(it.kind);
-  return `<a class="pk f-${f}" style="--i:${i}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
+  return `<a class="pk f-${f}" data-p style="--i:${i}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">
     <div class="plate${plateKind(it)}">${plateHtml(it)}</div><span class="pk-rank">0${i + 1}</span>
     <div class="pk-b"><span class="fam">${gl(f)}${esc(it.area)} · ${esc(it.type || it.label)}</span>
       <h3>${esc(it.name)}</h3>${pxHtml(it)}
@@ -792,7 +791,7 @@ function btoCard(b, i){
   const it = {key:b.project, name:b.project, area:b.town, label:"BTO", kind:"bto"};
   const price = b.price_from ? `From ${money(b.price_from)}${b.price_to ? " to " + money(b.price_to) : ""}` : "Prices not out yet";
   const link = b.url ? `<a class="go" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Read more <em>${esc(b.url.split("/")[2].replace("www.", ""))}</em><span class="ar">↗</span></a>` : "";
-  return `<article class="row f-bto bto" style="--n:${i}">
+  return `<article class="row f-bto bto" data-p style="--n:${i}">
     <div class="plate">${plate(it)}<div class="chips"><span class="chip ${b.status === "open" ? "drop" : "new"}">${esc(STATUS[b.status] || "")}${b.status === "open" ? "" : " " + esc(ym(b.launch))}</span></div></div>
     <div class="info"><span class="fam">${gl("bto")}BTO${b.classification ? " · " + esc(b.classification) : ""}</span><h3>${esc(b.project)}</h3><div class="where">${esc(b.town)}</div></div>
     <div class="nums"><div class="px" style="font-size:28px">${price}</div>
@@ -808,12 +807,7 @@ function watchRows(){
   const rows = [...document.querySelectorAll("#grid .row:not(.in)")];
   if (RM.matches || !("IntersectionObserver" in window)){ rows.forEach(r => r.classList.add("in")); return; }
   io = new IntersectionObserver(es => {
-    let k = 0;
-    es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach(e => {
-      e.target.style.transitionDelay = Math.min(k++, 8) * 55 + "ms";
-      e.target.classList.add("in"); io.unobserve(e.target);
-      setTimeout(() => e.target.style.transitionDelay = "", 900);
-    });
+    es.filter(e => e.isIntersecting).forEach(e => { e.target.classList.add("in"); io.unobserve(e.target); });
   }, {rootMargin: "0px 0px -4% 0px", threshold: .05});
   rows.forEach(r => io.observe(r));
 }
@@ -826,6 +820,7 @@ function countUp(el, to){
 }
 
 /* ---------- render ---------- */
+let noFlip = false;   /* a tab switch already has the page-change transition; the row slide on top of it shows doubled */
 function render(){
   const grid = $("#grid"), prev = new Map();
   grid.querySelectorAll(".row[data-key]").forEach(r => prev.set(r.dataset.key, r.getBoundingClientRect().top));
@@ -845,7 +840,7 @@ function render(){
   $("#count").textContent = `${list.length} home${list.length === 1 ? "" : "s"} shown`;
   grid.innerHTML = list.length ? list.map((it, i) => card(it, i, prev.has(it.key))).join("") : `<div class="empty">Nothing matches. Try another area or price.</div>`;
   /* FLIP: rows that survive the filter or sort glide from their old place to the new one */
-  if (!RM.matches) grid.querySelectorAll(".row[data-key]").forEach((r, i) => {
+  if (!RM.matches && !noFlip) grid.querySelectorAll(".row[data-key]").forEach((r, i) => {
     if (i > 60 || !prev.has(r.dataset.key)) return;
     const dy = prev.get(r.dataset.key) - r.getBoundingClientRect().top;
     if (Math.abs(dy) > 3 && Math.abs(dy) < 2400) r.animate([{transform: `translateY(${dy}px)`, opacity: .5}, {transform: "none", opacity: 1}], {duration: 520, easing: "cubic-bezier(.2,.8,.2,1)"});
@@ -943,7 +938,7 @@ function setup(data){
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === state.kind));
     $("#sort").value = state.sort; $("#area").value = state.area; $("#max").value = state.max; $("#found").value = state.found; $("#q").value = state.q; $("#under").checked = state.under;
   };
-  $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b){ state.kind = b.dataset.k; const go = () => { sync(); render(); }; document.startViewTransition && !RM.matches ? document.startViewTransition(go) : go(); } });
+  $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b){ state.kind = b.dataset.k; const go = () => { sync(); render(); }; if (document.startViewTransition && !RM.matches){ noFlip = true; document.startViewTransition(go).finished.finally(() => noFlip = false); } else go(); } });
   for (const id of ["sort", "area", "max", "found"]) $("#" + id).addEventListener("change", e => { state[id] = e.target.value; render(); });
   $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
   $("#under").addEventListener("change", e => { state.under = e.target.checked; render(); });
