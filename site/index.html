@@ -392,10 +392,11 @@ footer p{margin:0}
   .gauge{--on:1!important}
 }
 </style>
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <div class="app">
-<aside class="rail" id="rail">
+<aside class="rail" id="rail" data-mk-nav>
   <div class="brand">
     <a class="logo" href="./" aria-label="The Block Ledger">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 28V13h8v15M13 28V4h7v24M22 28V16h7v12M1 28h30"/><path d="M16 9h1M16 13h1M16 17h1M6 17h2M6 21h2M25 20h1M25 24h1" stroke-width="1.5"/></svg>
@@ -473,7 +474,7 @@ footer p{margin:0}
     <div class="bento" id="picks"></div>
   </section>
 
-  <div class="bar"><h2>Schedule of homes<sup>SHEET 02</sup></h2><p class="count" id="count" aria-live="polite"></p></div>
+  <div class="bar" data-p><h2>Schedule of homes<sup>SHEET 02</sup></h2><p class="count" id="count" aria-live="polite"></p></div>
   <div class="legend" id="legend" aria-label="Key"></div>
   <div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
 
@@ -481,7 +482,7 @@ footer p{margin:0}
     <h2>Feng shui: <em>what to look out for</em></h2>
     <p class="lede">Every card already reads the surroundings from map data (marked <span class="g-auto">on the card</span>). The rest can only be judged in person, so take this list to the viewing.</p>
 
-    <div class="g-sec"><h3>1. Outside the home <small>surroundings</small></h3><div class="g-cols">
+    <div class="g-sec" data-p><h3>1. Outside the home <small>surroundings</small></h3><div class="g-cols">
       <div class="g-col good"><h4>Good signs</h4><ul>
         <li><b>Water nearby</b>: a reservoir, river, waterway or the sea gathers wealth (水为财). <span class="g-auto">on the card</span></li>
         <li><b>Higher ground or a hill behind</b> gives support, the "black tortoise" (靠山); open, slightly lower land in front. <span class="g-auto">on the card</span></li>
@@ -499,7 +500,7 @@ footer p{margin:0}
         <li><b>The number 4</b> in the block or unit number sounds like death (死). <span class="g-auto">on the card</span></li>
       </ul></div></div></div>
 
-    <div class="g-sec"><h3>2. The main door <small>the mouth of qi</small></h3><div class="g-cols">
+    <div class="g-sec" data-p><h3>2. The main door <small>the mouth of qi</small></h3><div class="g-cols">
       <div class="g-col good"><h4>Good signs</h4><ul>
         <li>A <b>clean, bright, open path</b> to the front door, free of clutter, shoes and bins.</li>
         <li>A <b>small foyer or wall</b> inside the door, so qi gathers before it moves through the home.</li>
@@ -510,7 +511,7 @@ footer p{margin:0}
         <li>A <b>lamp post, big tree trunk or sharp corner</b> right outside the door.</li>
       </ul></div></div></div>
 
-    <div class="g-sec"><h3>3. Flats and condos in Singapore <small>block, corridor, floor</small></h3><div class="g-cols">
+    <div class="g-sec" data-p><h3>3. Flats and condos in Singapore <small>block, corridor, floor</small></h3><div class="g-cols">
       <div class="g-col good"><h4>Good signs</h4><ul>
         <li>A <b>bright, roomy lift lobby and corridor</b> with daylight; the unit <b>near the lift but not beside it</b>, so qi has room to settle.</li>
         <li><b>North or south facing</b> windows: spared the harsh afternoon sun (cooler and cheaper to run, too).</li>
@@ -526,7 +527,7 @@ footer p{margin:0}
         <li><b>Two main doors</b> in one flat, which is said to confuse where qi comes in.</li>
       </ul></div></div></div>
 
-    <div class="g-sec"><h3>4. Inside the home <small>layout red flags</small></h3><div class="g-cols">
+    <div class="g-sec" data-p><h3>4. Inside the home <small>layout red flags</small></h3><div class="g-cols">
       <div class="g-col good"><h4>Good signs</h4><ul>
         <li>A <b>square or rectangular</b> layout with all corners present.</li>
         <li>A <b>calm centre</b> (the "central palace") that is open living space.</li>
@@ -540,7 +541,7 @@ footer p{margin:0}
         <li><b>L-shaped or triangular units</b>, or a big missing corner (a quarter to a third of a side), said to weaken the part of life that corner stands for.</li>
       </ul></div></div></div>
 
-    <div class="g-sec"><h3>5. Light, air and upkeep</h3><div class="g-cols">
+    <div class="g-sec" data-p><h3>5. Light, air and upkeep</h3><div class="g-cols">
       <div class="g-col good"><h4>Good signs</h4><ul>
         <li><b>Plenty of daylight</b> in the living room and a through breeze (without the door-to-window line above).</li>
         <li>A home that <b>feels dry and fresh</b>, with healthy plants.</li>
@@ -942,7 +943,7 @@ function setup(data){
     document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === state.kind));
     $("#sort").value = state.sort; $("#area").value = state.area; $("#max").value = state.max; $("#found").value = state.found; $("#q").value = state.q; $("#under").checked = state.under;
   };
-  $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b){ state.kind = b.dataset.k; sync(); render(); } });
+  $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b){ state.kind = b.dataset.k; const go = () => { sync(); render(); }; document.startViewTransition && !RM.matches ? document.startViewTransition(go) : go(); } });
   for (const id of ["sort", "area", "max", "found"]) $("#" + id).addEventListener("change", e => { state[id] = e.target.value; render(); });
   $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
   $("#under").addEventListener("change", e => { state.under = e.target.checked; render(); });
